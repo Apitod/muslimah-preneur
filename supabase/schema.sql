@@ -508,5 +508,5 @@ grant execute on function public.admin_verify_sponsor(uuid) to authenticated;
 grant execute on function public.admin_reject_sponsor(uuid) to authenticated;
 
 insert into discount_codes (code, quota_total, active)
-select '#temanngajimu', 150, true
+select '#temanngajimu', 200, true
 where not exists (select 1 from discount_codes where active = true);
