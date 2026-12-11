@@ -159,9 +159,10 @@ create table if not exists participant_orders (
   order_no text not null unique,
   name text not null,
   whatsapp text not null,
-  category text not null check (category in ('MQ Aaminah', 'Selain MQ. Aaminah/DIK')),
+  category text not null check (category in ('MQ Aaminah', 'Selain MQ. Aaminah/DIK', 'Komunitas')),
   aaminah text,
-  quantity integer not null check (quantity between 1 and 5),
+  community text,
+  quantity integer not null check (quantity between 1 and 50),
   early_bird_qty integer not null default 0 check (early_bird_qty >= 0),
   regular_qty integer not null default 0 check (regular_qty >= 0),
   discount_code text,
@@ -185,6 +186,7 @@ create table if not exists participant_tickets (
   name text not null,
   category text not null,
   aaminah text,
+  community text,
   created_at timestamptz not null default now()
 );
 
@@ -264,8 +266,9 @@ select jsonb_build_object(
   'codeRemaining', greatest(coalesce((select quota_total from c), 0) - q.code_reserved, 0),
   'codeVerified', q.code_verified,
   'codeActive', exists(select 1 from discount_codes where active = true),
-  'earlyBirdPrice', 175000,
-  'regularPrice', 200000,
+  'price', 150000,
+  'earlyBirdPrice', 150000,
+  'regularPrice', 150000,
   'closed', now() >= timestamptz '2026-12-25 10:00:00+08'
 ) from q;
 $$;
@@ -294,6 +297,7 @@ declare
   v_whatsapp text := trim(coalesce(payload->>'whatsapp', ''));
   v_category text := trim(coalesce(payload->>'category', ''));
   v_aaminah text := nullif(trim(coalesce(payload->>'aaminah', '')), '');
+  v_community text := nullif(trim(coalesce(payload->>'community', '')), '');
   v_quantity integer := coalesce(nullif(payload->>'quantity', '')::int, 1);
   v_code text := upper(trim(coalesce(payload->>'code', '')));
   v_attachment_path text := trim(coalesce(payload->>'attachment_path', ''));
@@ -313,14 +317,20 @@ declare
 begin
   if now() >= timestamptz '2026-12-25 10:00:00+08' then return jsonb_build_object('ok', false, 'error', 'Pendaftaran sudah ditutup.'); end if;
   if v_name = '' or v_whatsapp = '' then return jsonb_build_object('ok', false, 'error', 'Data peserta belum lengkap.'); end if;
-  if v_category not in ('MQ Aaminah', 'Selain MQ. Aaminah/DIK') then return jsonb_build_object('ok', false, 'error', 'Kategori peserta tidak valid.'); end if;
+  if v_category not in ('MQ Aaminah', 'Selain MQ. Aaminah/DIK', 'Komunitas') then return jsonb_build_object('ok', false, 'error', 'Kategori peserta tidak valid.'); end if;
   if v_attachment_path = '' then return jsonb_build_object('ok', false, 'error', 'Bukti transfer wajib diunggah.'); end if;
   if v_category = 'MQ Aaminah' then
     if v_quantity < 1 or v_quantity > 5 then return jsonb_build_object('ok', false, 'error', 'Jumlah tiket harus 1 sampai 5.'); end if;
     if v_aaminah is null then return jsonb_build_object('ok', false, 'error', 'Aaminah wajib diisi.'); end if;
+    v_community := null;
+  elsif v_category = 'Komunitas' then
+    if v_quantity < 1 or v_quantity > 50 then return jsonb_build_object('ok', false, 'error', 'Jumlah tiket harus 1 sampai 50.'); end if;
+    if v_community is null then return jsonb_build_object('ok', false, 'error', 'Asal komunitas wajib diisi.'); end if;
+    v_aaminah := null;
   else
     if v_quantity < 1 or v_quantity > 5 then return jsonb_build_object('ok', false, 'error', 'Jumlah tiket harus 1 sampai 5.'); end if;
     v_aaminah := null;
+    v_community := null;
   end if;
 
   perform pg_advisory_xact_lock(918273645);
@@ -338,7 +348,7 @@ begin
   end if;
   if v_regular_qty > v_regular_available then
     return jsonb_build_object('ok', false, 'error', 'Kuota tiket tidak mencukupi.',
-      'pricing', jsonb_build_object('earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available, 'earlyBirdPrice', 175000, 'regularPrice', 200000));
+      'pricing', jsonb_build_object('earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available, 'earlyBirdPrice', 150000, 'regularPrice', 150000));
   end if;
 
   if v_code <> '' then
@@ -351,18 +361,18 @@ begin
     v_discount_amount := 25000;
   end if;
 
-  v_total := (v_early_qty * 175000) + (v_regular_qty * 200000) - v_discount_amount;
+  v_total := v_quantity * 150000 - v_discount_amount;
   if v_expected is not null and v_expected <> v_total then
-    return jsonb_build_object('ok', false, 'error', 'Harga berubah karena kuota early bird. Silakan periksa nominal transfer terbaru.',
+    return jsonb_build_object('ok', false, 'error', 'Harga berubah. Silakan periksa nominal transfer terbaru.',
       'pricing', jsonb_build_object('total', v_total, 'earlyBirdQty', v_early_qty, 'regularQty', v_regular_qty, 'discountAmount', v_discount_amount, 'earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available));
   end if;
 
   v_order_no := 'ORD-' || to_char(nextval('participant_order_no_seq'), 'FM000');
   insert into participant_orders (
-    order_no, name, whatsapp, category, aaminah, quantity, early_bird_qty, regular_qty,
+    order_no, name, whatsapp, category, aaminah, community, quantity, early_bird_qty, regular_qty,
     discount_code, discount_amount, total_amount, status, attachment_path, attachment_name
   ) values (
-    v_order_no, v_name, v_whatsapp, v_category, v_aaminah, v_quantity, v_early_qty, v_regular_qty,
+    v_order_no, v_name, v_whatsapp, v_category, v_aaminah, v_community, v_quantity, v_early_qty, v_regular_qty,
     case when v_discount_amount > 0 then v_code else null end,
     v_discount_amount, v_total, 'pending', v_attachment_path, v_attachment_name
   );
@@ -398,8 +408,8 @@ begin
   if v_order.proof_viewed_at is null then return jsonb_build_object('ok', false, 'error', 'Buka bukti transfer terlebih dahulu.'); end if;
   for v_i in 1..v_order.quantity loop
     v_ticket_no := to_char(nextval('participant_ticket_no_seq'), 'FM000');
-    insert into participant_tickets (order_id, ticket_no, name, category, aaminah)
-    values (v_order.id, v_ticket_no, v_order.name, v_order.category, v_order.aaminah);
+    insert into participant_tickets (order_id, ticket_no, name, category, aaminah, community)
+    values (v_order.id, v_ticket_no, v_order.name, v_order.category, v_order.aaminah, v_order.community);
   end loop;
   update participant_orders set status = 'verified', verified_at = now() where id = v_order.id;
   return jsonb_build_object('ok', true, 'ticketToken', v_order.ticket_token, 'orderNo', v_order.order_no, 'quantity', v_order.quantity);
@@ -465,8 +475,8 @@ begin
   if v_order.status <> 'verified' then return jsonb_build_object('ok', false, 'status', v_order.status); end if;
   return jsonb_build_object(
     'ok', true,
-    'order', jsonb_build_object('orderNo', v_order.order_no, 'name', v_order.name, 'category', v_order.category, 'aaminah', v_order.aaminah, 'quantity', v_order.quantity, 'verifiedAt', v_order.verified_at),
-    'tickets', coalesce((select jsonb_agg(jsonb_build_object('ticketNo', t.ticket_no, 'name', t.name, 'category', t.category, 'aaminah', t.aaminah) order by t.ticket_no) from participant_tickets t where t.order_id = v_order.id), '[]'::jsonb)
+    'order', jsonb_build_object('orderNo', v_order.order_no, 'name', v_order.name, 'category', v_order.category, 'aaminah', v_order.aaminah, 'community', v_order.community, 'quantity', v_order.quantity, 'verifiedAt', v_order.verified_at),
+    'tickets', coalesce((select jsonb_agg(jsonb_build_object('ticketNo', t.ticket_no, 'name', t.name, 'category', t.category, 'aaminah', t.aaminah, 'community', t.community) order by t.ticket_no) from participant_tickets t where t.order_id = v_order.id), '[]'::jsonb)
   );
 end;
 $$;

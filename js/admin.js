@@ -145,7 +145,7 @@
     if (!q) return true;
     var ticketText = row.id ? ticketsFor(row.id).map(function (t) { return t.ticket_no; }).join(' ') : '';
     var hay = [
-      row.order_no, row.name, row.whatsapp, row.category, row.aaminah,
+      row.order_no, row.name, row.whatsapp, row.category, row.aaminah, row.community,
       row.company, row.pic_name, row.invoice_no, row.package, row.email,
       row.transfer_name, ticketText
     ].join(' ').toLowerCase();
@@ -203,7 +203,7 @@
     }
     el.pesertaEmpty.hidden = true;
     el.pesertaBody.innerHTML = list.map(function (row) {
-      var category = row.category + (row.aaminah ? ' · ' + row.aaminah : '');
+      var category = row.category + (row.aaminah ? ' · ' + row.aaminah : row.community ? ' · ' + row.community : '');
       return '<tr>' +
         '<td>' + esc(row.order_no) + '</td>' +
         '<td>' + esc(row.name) + '</td>' +
@@ -511,7 +511,7 @@
       }
       var order = ordersById[ticket.order_id] || {};
       var category = (ticket.category || order.category || '') +
-        (ticket.aaminah ? ' · ' + ticket.aaminah : '');
+        (ticket.aaminah ? ' · ' + ticket.aaminah : ticket.community ? ' · ' + ticket.community : '');
 
       doc.setLineWidth(0.25);
       doc.rect(margin, y, tableW, 14);

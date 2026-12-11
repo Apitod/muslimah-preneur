@@ -91,6 +91,7 @@ module.exports = async function handler(req, res) {
     const whatsapp = normalizeWhatsApp(clean(body.whatsapp, 30));
     const kategori = clean(body.kategori, 100);
     const aaminah = clean(body.aminah, 100);
+    const community = clean(body.community, 200);
     const quantity = Number(body.quantity || 1);
     const code = clean(body.code, 50).toUpperCase();
     const expectedTotal = toAmount(body.expected_total);
@@ -103,14 +104,18 @@ module.exports = async function handler(req, res) {
     if (!validWhatsApp(whatsapp)) {
       return send(res, 400, { ok: false, error: 'Nomor WhatsApp tidak valid. Gunakan 08..., 62..., atau +62...' });
     }
-    if (!['MQ Aaminah', 'Selain MQ. Aaminah/DIK'].includes(kategori)) {
+    if (!['MQ Aaminah', 'Selain MQ. Aaminah/DIK', 'Komunitas'].includes(kategori)) {
       return send(res, 400, { ok: false, error: 'Kategori peserta tidak valid.' });
     }
     if (kategori === 'MQ Aaminah' && !aaminah) {
       return send(res, 400, { ok: false, error: 'Aaminah wajib diisi.' });
     }
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 5) {
-      return send(res, 400, { ok: false, error: 'Jumlah tiket harus 1 sampai 5.' });
+    if (kategori === 'Komunitas' && !community) {
+      return send(res, 400, { ok: false, error: 'Asal komunitas wajib diisi.' });
+    }
+    const maxQuantity = kategori === 'Komunitas' ? 50 : 5;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) {
+      return send(res, 400, { ok: false, error: 'Jumlah tiket harus 1 sampai ' + maxQuantity + '.' });
     }
     if (!attachmentPath || !validAttachment(attachmentPath, 'peserta')) {
       return send(res, 400, { ok: false, error: 'Bukti transfer wajib diunggah.' });
@@ -122,6 +127,7 @@ module.exports = async function handler(req, res) {
         whatsapp: whatsapp,
         category: kategori,
         aaminah: kategori === 'MQ Aaminah' ? aaminah : '',
+        community: kategori === 'Komunitas' ? community : '',
         quantity: quantity,
         code: kategori === 'MQ Aaminah' ? code : '',
         expected_total: expectedTotal || null,

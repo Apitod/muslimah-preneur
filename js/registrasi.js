@@ -5,8 +5,9 @@
   var info = {
     earlyBirdRemaining: 200,
     regularRemaining: 300,
-    earlyBirdPrice: 175000,
-    regularPrice: 200000,
+    earlyBirdPrice: 150000,
+    regularPrice: 150000,
+    price: 150000,
     codeRemaining: 0,
     codeActive: false,
     closed: false
@@ -166,6 +167,8 @@
     var kategoriEl = document.getElementById('kategori');
     var aminahField = document.getElementById('aminahField');
     var aminahInput = document.getElementById('aminah_ke');
+    var komunitasField = document.getElementById('komunitasField');
+    var komunitasInput = document.getElementById('komunitas_asal');
     var codeField = document.getElementById('codeField');
     var codeInput = document.getElementById('kode_diskon');
     var codeHint = document.getElementById('codeHint');
@@ -176,39 +179,58 @@
     var quotaDetail = document.getElementById('quotaDetail');
     var buktiInput = document.getElementById('bukti_transfer');
 
-    function quantity() {
+    function maxQuantity(kategori) {
+      return kategori === 'Komunitas' ? 50 : 5;
+    }
+
+    function quantity(kategori) {
+      var key = kategori || (kategoriEl ? kategoriEl.value : '');
+      var max = maxQuantity(key);
       var n = parseInt(qtyInput && qtyInput.value, 10);
       if (!Number.isFinite(n)) n = 1;
-      n = Math.max(1, Math.min(5, n));
-      if (qtyInput) qtyInput.value = String(n);
+      n = Math.max(1, Math.min(max, n));
+      if (qtyInput) {
+        qtyInput.max = String(max);
+        qtyInput.value = String(n);
+      }
       return n;
     }
 
     function canBulkNow(kategori) {
       return kategori === 'Selain MQ. Aaminah/DIK' ||
+        kategori === 'Komunitas' ||
         (kategori === 'MQ Aaminah' && (Number(info.earlyBirdRemaining) || 0) <= 0);
     }
 
     function syncVisibility() {
       var kategori = kategoriEl ? kategoriEl.value : '';
       var isAminah = kategori === 'MQ Aaminah';
+      var isKomunitas = kategori === 'Komunitas';
       var canBulk = canBulkNow(kategori);
       var showCode = isAminah && (Number(info.earlyBirdRemaining) || 0) > 0;
       if (aminahField) aminahField.hidden = !isAminah;
+      if (komunitasField) komunitasField.hidden = !isKomunitas;
       if (codeField) codeField.hidden = !showCode;
       if (qtyField) qtyField.hidden = !canBulk;
       if (!isAminah) {
         if (aminahInput) aminahInput.value = '';
         clearErr('aminah_ke');
       }
+      if (!isKomunitas) {
+        if (komunitasInput) komunitasInput.value = '';
+        clearErr('komunitas_asal');
+      }
       if (!showCode) {
         if (codeInput) codeInput.value = '';
         codeState = { checked: false, valid: false, discount: 0 };
         clearErr('kode_diskon');
       }
+      if (qtyInput) qtyInput.max = String(maxQuantity(kategori));
       if (!canBulk) {
         if (qtyInput) qtyInput.value = '1';
         clearErr('jumlah_tiket');
+      } else {
+        quantity(kategori);
       }
       syncPricing();
     }
@@ -222,12 +244,12 @@
         if (quotaDetail) quotaDetail.textContent = '';
         return;
       }
-      var qty = canBulkNow(kategori) ? quantity() : 1;
+      var qty = canBulkNow(kategori) ? quantity(kategori) : 1;
       var earlyAvailable = Math.max(0, Number(info.earlyBirdRemaining) || 0);
       var regularAvailable = Math.max(0, Number(info.regularRemaining) || 0);
       var earlyQty = Math.min(qty, earlyAvailable);
-      var regularQty = qty - earlyQty;
-      var total = earlyQty * info.earlyBirdPrice + regularQty * info.regularPrice;
+      var unitPrice = Number(info.price || info.earlyBirdPrice || 150000);
+      var total = qty * unitPrice;
       var discount = 0;
       if (kategori === 'MQ Aaminah' && codeState.checked && codeState.valid && earlyQty > 0) {
         discount = codeState.discount || 25000;
@@ -236,14 +258,12 @@
       currentTotal = Math.max(0, total);
       if (totalEl) totalEl.textContent = formatRp(currentTotal);
       var bits = [];
-      if (earlyQty > 0) bits.push('Early bird ' + earlyQty + ' × ' + formatRp(info.earlyBirdPrice));
-      if (regularQty > 0) bits.push('Regular ' + regularQty + ' × ' + formatRp(info.regularPrice));
+      bits.push(qty + ' tiket × ' + formatRp(unitPrice));
       if (discount > 0) bits.push('Potongan kode −' + formatRp(discount));
-      if (priceDetail) priceDetail.textContent = bits.length ? bits.join(' · ') : 'Harga belum tersedia.';
-      var qbits = [];
-      qbits.push('Sisa kuota early bird: ' + earlyAvailable + ' tiket');
-      qbits.push('regular: ' + regularAvailable + ' tiket');
-      if (regularQty > regularAvailable) qbits.push('Kuota tidak mencukupi untuk jumlah ini.');
+      if (priceDetail) priceDetail.textContent = bits.join(' · ');
+      var totalAvailable = earlyAvailable + regularAvailable;
+      var qbits = ['Sisa kuota: ' + totalAvailable + ' tiket'];
+      if (qty > totalAvailable) qbits.push('Kuota tidak mencukupi untuk jumlah ini.');
       if (quotaDetail) quotaDetail.textContent = qbits.join(' · ');
     }
 
@@ -307,10 +327,13 @@
         setErr('kategori', 'Pilih kategori peserta.'); ok = false;
       } else if (kategori === 'MQ Aaminah' && !val('aminah_ke')) {
         setErr('aminah_ke', 'Aaminah wajib diisi.'); ok = false;
+      } else if (kategori === 'Komunitas' && !val('komunitas_asal')) {
+        setErr('komunitas_asal', 'Asal komunitas wajib diisi.'); ok = false;
       }
       if (canBulkNow(kategori)) {
-        var q = quantity();
-        if (q < 1 || q > 5) { setErr('jumlah_tiket', 'Jumlah tiket harus 1 sampai 5.'); ok = false; }
+        var q = quantity(kategori);
+        var max = maxQuantity(kategori);
+        if (q < 1 || q > max) { setErr('jumlah_tiket', 'Jumlah tiket harus 1 sampai ' + max + '.'); ok = false; }
       }
       var file = buktiInput && buktiInput.files && buktiInput.files[0];
       if (!file) { setErr('bukti_transfer', 'Bukti transfer wajib diunggah.'); ok = false; }
@@ -381,7 +404,7 @@
       }
 
       var kategori = val('kategori');
-      var qty = canBulkNow(kategori) ? quantity() : 1;
+      var qty = canBulkNow(kategori) ? quantity(kategori) : 1;
       var file = buktiInput && buktiInput.files && buktiInput.files[0] ? buktiInput.files[0] : null;
       var data = {
         type: 'peserta',
@@ -389,6 +412,7 @@
         whatsapp: normalizePhone(val('whatsapp')),
         kategori: kategori,
         aminah: val('aminah_ke'),
+        community: kategori === 'Komunitas' ? val('komunitas_asal') : '',
         quantity: qty,
         code: kategori === 'MQ Aaminah' ? val('kode_diskon') : '',
         expected_total: currentTotal,

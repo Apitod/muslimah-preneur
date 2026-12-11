@@ -164,7 +164,8 @@
     ctx.font = '700 50px Lora, Georgia, serif';
     ctx.fillText(ticket.ticketNo, 140, y + 484);
 
-    var kategoriDisplay = (ticket.category || order.category) + (ticket.aaminah ? ' · ' + ticket.aaminah : '');
+    var kategoriDisplay = (ticket.category || order.category) +
+      (ticket.aaminah ? ' · ' + ticket.aaminah : ticket.community ? ' · ' + ticket.community : '');
     fitFont(ctx, kategoriDisplay, 360, 40, '600 {s}px "Playfair Display", Georgia, serif', 18);
     ctx.fillStyle = '#4A1521';
     ctx.fillText(kategoriDisplay, 620, y + 482);

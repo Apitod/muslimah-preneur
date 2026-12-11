@@ -52,14 +52,14 @@
 
     <ul class="ticket-info" aria-label="Informasi tiket">
       <li>
-        <span class="ticket-info-badge">Early Bird</span>
-        <strong>Rp 175.000</strong>
-        <span class="ticket-info-date">Kuota 200 tiket · semua kategori</span>
+        <span class="ticket-info-badge">Harga Tiket</span>
+        <strong>Rp 150.000</strong>
+        <span class="ticket-info-date">Semua kategori · per tiket</span>
       </li>
       <li>
-        <span class="ticket-info-badge">HARGA NORMAL</span>
-        <strong>Rp 200.000</strong>
-        <span class="ticket-info-date">Berlaku semua kategori</span>
+        <span class="ticket-info-badge">Kode Diskon</span>
+        <strong>Rp 25.000</strong>
+        <span class="ticket-info-date">Khusus MQ Aaminah · selama kuota early bird</span>
       </li>
     </ul>
 
@@ -88,6 +88,7 @@
                 <option value="">Pilih kategori</option>
                 <option value="MQ Aaminah">MQ Aaminah</option>
                 <option value="Selain MQ. Aaminah/DIK">Selain MQ. Aaminah/DIK</option>
+                <option value="Komunitas">Komunitas</option>
               </select>
               <span class="err" id="kategori-error" role="alert"></span>
             </div>
@@ -97,6 +98,12 @@
             <label for="aminah_ke">Aaminah <span aria-hidden="true">*</span></label>
             <input type="text" id="aminah_ke" name="aminah_ke" placeholder="Aaminah 1">
             <span class="err" id="aminah_ke-error" role="alert"></span>
+          </div>
+
+          <div class="field" id="komunitasField" hidden>
+            <label for="komunitas_asal">Dari Komunitas Apa <span aria-hidden="true">*</span></label>
+            <input type="text" id="komunitas_asal" name="komunitas_asal" placeholder="Nama komunitas">
+            <span class="err" id="komunitas_asal-error" role="alert"></span>
           </div>
 
           <div class="field" id="codeField" hidden>
@@ -110,7 +117,7 @@
             <label for="jumlah_tiket">Jumlah Tiket <span aria-hidden="true">*</span></label>
             <input type="number" id="jumlah_tiket" name="jumlah_tiket" min="1" max="5" step="1" value="1" inputmode="numeric">
             <span class="err" id="jumlah_tiket-error" role="alert"></span>
-            <span class="field-hint">Maksimal 5 tiket per order. Setiap tiket mendapat nomor unik.</span>
+            <span class="field-hint">Maksimal 5 tiket per order. Khusus Komunitas maksimal 50 tiket. Setiap tiket mendapat nomor unik.</span>
           </div>
 
           <div class="pay-info">
@@ -175,6 +182,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
-<script src="js/registrasi.js?v=20261130" defer></script>
+<script src="js/registrasi.js?v=20261211" defer></script>
 </body>
 </html>
