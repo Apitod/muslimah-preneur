@@ -183,17 +183,31 @@
       return kategori === 'Komunitas' ? 50 : 5;
     }
 
+    function readQuantity() {
+      if (!qtyInput) return null;
+      var raw = qtyInput.value.trim();
+      if (raw === '') return null;
+      var n = parseInt(raw, 10);
+      return Number.isFinite(n) ? n : null;
+    }
+
     function quantity(kategori) {
       var key = kategori || (kategoriEl ? kategoriEl.value : '');
       var max = maxQuantity(key);
-      var n = parseInt(qtyInput && qtyInput.value, 10);
-      if (!Number.isFinite(n)) n = 1;
-      n = Math.max(1, Math.min(max, n));
-      if (qtyInput) {
-        qtyInput.max = String(max);
-        qtyInput.value = String(n);
-      }
-      return n;
+      if (qtyInput) qtyInput.max = String(max);
+      var n = readQuantity();
+      if (n === null) return 1;
+      return Math.max(1, Math.min(max, n));
+    }
+
+    function normalizeQuantity(kategori) {
+      if (!qtyInput) return;
+      var key = kategori || (kategoriEl ? kategoriEl.value : '');
+      var max = maxQuantity(key);
+      qtyInput.max = String(max);
+      var n = readQuantity();
+      if (n === null) n = 1;
+      qtyInput.value = String(Math.max(1, Math.min(max, n)));
     }
 
     function canBulkNow(kategori) {
@@ -230,7 +244,7 @@
         if (qtyInput) qtyInput.value = '1';
         clearErr('jumlah_tiket');
       } else {
-        quantity(kategori);
+        normalizeQuantity(kategori);
       }
       syncPricing();
     }
@@ -244,9 +258,23 @@
         if (quotaDetail) quotaDetail.textContent = '';
         return;
       }
-      var qty = canBulkNow(kategori) ? quantity(kategori) : 1;
+      var rawQty = canBulkNow(kategori) ? readQuantity() : 1;
+      var qty = rawQty === null ? 0 : Math.max(0, rawQty);
+      var max = maxQuantity(kategori);
       var earlyAvailable = Math.max(0, Number(info.earlyBirdRemaining) || 0);
       var regularAvailable = Math.max(0, Number(info.regularRemaining) || 0);
+      var totalAvailable = earlyAvailable + regularAvailable;
+      var qbits = ['Sisa kuota: ' + totalAvailable + ' tiket'];
+      if (qty > totalAvailable) qbits.push('Kuota tidak mencukupi untuk jumlah ini.');
+      if (quotaDetail) quotaDetail.textContent = qbits.join(' · ');
+
+      if (qty < 1) {
+        currentTotal = 0;
+        if (totalEl) totalEl.textContent = 'Rp 0';
+        if (priceDetail) priceDetail.textContent = 'Masukkan jumlah tiket.';
+        return;
+      }
+
       var earlyQty = Math.min(qty, earlyAvailable);
       var unitPrice = Number(info.price || info.earlyBirdPrice || 150000);
       var total = qty * unitPrice;
@@ -260,11 +288,8 @@
       var bits = [];
       bits.push(qty + ' tiket × ' + formatRp(unitPrice));
       if (discount > 0) bits.push('Potongan kode −' + formatRp(discount));
+      if (qty > max) bits.push('Maksimal ' + max + ' tiket per order');
       if (priceDetail) priceDetail.textContent = bits.join(' · ');
-      var totalAvailable = earlyAvailable + regularAvailable;
-      var qbits = ['Sisa kuota: ' + totalAvailable + ' tiket'];
-      if (qty > totalAvailable) qbits.push('Kuota tidak mencukupi untuk jumlah ini.');
-      if (quotaDetail) quotaDetail.textContent = qbits.join(' · ');
     }
 
     async function fetchInfo() {
@@ -331,9 +356,13 @@
         setErr('komunitas_asal', 'Asal komunitas wajib diisi.'); ok = false;
       }
       if (canBulkNow(kategori)) {
-        var q = quantity(kategori);
+        var q = readQuantity();
         var max = maxQuantity(kategori);
-        if (q < 1 || q > max) { setErr('jumlah_tiket', 'Jumlah tiket harus 1 sampai ' + max + '.'); ok = false; }
+        if (q === null || q < 1) {
+          setErr('jumlah_tiket', 'Jumlah tiket wajib diisi.'); ok = false;
+        } else if (q > max) {
+          setErr('jumlah_tiket', 'Maksimal ' + max + ' tiket per order.'); ok = false;
+        }
       }
       var file = buktiInput && buktiInput.files && buktiInput.files[0];
       if (!file) { setErr('bukti_transfer', 'Bukti transfer wajib diunggah.'); ok = false; }
@@ -348,7 +377,15 @@
     }
     if (qtyInput) {
       qtyInput.addEventListener('input', syncPricing);
-      qtyInput.addEventListener('change', syncPricing);
+      qtyInput.addEventListener('change', function () {
+        normalizeQuantity(kategoriEl ? kategoriEl.value : '');
+        syncPricing();
+      });
+      qtyInput.addEventListener('blur', function () {
+        normalizeQuantity(kategoriEl ? kategoriEl.value : '');
+        syncPricing();
+      });
+      qtyInput.addEventListener('focus', function () { qtyInput.select(); });
     }
     if (codeInput) {
       codeInput.addEventListener('blur', checkCode);
@@ -404,6 +441,7 @@
       }
 
       var kategori = val('kategori');
+      if (canBulkNow(kategori)) normalizeQuantity(kategori);
       var qty = canBulkNow(kategori) ? quantity(kategori) : 1;
       var file = buktiInput && buktiInput.files && buktiInput.files[0] ? buktiInput.files[0] : null;
       var data = {
