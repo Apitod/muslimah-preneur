@@ -5,9 +5,12 @@
   var info = {
     earlyBirdRemaining: 200,
     regularRemaining: 300,
-    earlyBirdPrice: 200000,
-    regularPrice: 200000,
-    price: 200000,
+    earlyBirdPrice: 175000,
+    regularPrice: 175000,
+    price: 175000,
+    mqPrice: 175000,
+    selainPrice: 175000,
+    komunitasPrice: 150000,
     codeRemaining: 0,
     codeActive: false,
     closed: false
@@ -183,6 +186,11 @@
       return kategori === 'Komunitas' ? 50 : 5;
     }
 
+    function unitPriceFor(kategori) {
+      if (kategori === 'Komunitas') return Number(info.komunitasPrice || 150000);
+      return Number(info.mqPrice || info.selainPrice || info.price || 175000);
+    }
+
     function readQuantity() {
       if (!qtyInput) return null;
       var raw = qtyInput.value.trim();
@@ -275,7 +283,7 @@
         return;
       }
 
-      var unitPrice = Number(info.price || info.earlyBirdPrice || 200000);
+      var unitPrice = unitPriceFor(kategori);
       var total = qty * unitPrice;
       var discount = 0;
       if (kategori === 'MQ Aaminah' && codeState.checked && codeState.valid) {
