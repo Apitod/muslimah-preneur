@@ -5,9 +5,9 @@
   var info = {
     earlyBirdRemaining: 200,
     regularRemaining: 300,
-    earlyBirdPrice: 150000,
-    regularPrice: 150000,
-    price: 150000,
+    earlyBirdPrice: 200000,
+    regularPrice: 200000,
+    price: 200000,
     codeRemaining: 0,
     codeActive: false,
     closed: false
@@ -221,7 +221,7 @@
       var isAminah = kategori === 'MQ Aaminah';
       var isKomunitas = kategori === 'Komunitas';
       var canBulk = canBulkNow(kategori);
-      var showCode = isAminah && (Number(info.earlyBirdRemaining) || 0) > 0;
+      var showCode = isAminah;
       if (aminahField) aminahField.hidden = !isAminah;
       if (komunitasField) komunitasField.hidden = !isKomunitas;
       if (codeField) codeField.hidden = !showCode;
@@ -275,11 +275,10 @@
         return;
       }
 
-      var earlyQty = Math.min(qty, earlyAvailable);
-      var unitPrice = Number(info.price || info.earlyBirdPrice || 150000);
+      var unitPrice = Number(info.price || info.earlyBirdPrice || 200000);
       var total = qty * unitPrice;
       var discount = 0;
-      if (kategori === 'MQ Aaminah' && codeState.checked && codeState.valid && earlyQty > 0) {
+      if (kategori === 'MQ Aaminah' && codeState.checked && codeState.valid) {
         discount = codeState.discount || 25000;
         total -= discount;
       }
@@ -311,7 +310,7 @@
       var code = codeInput ? codeInput.value.trim() : '';
       if (!code) {
         codeState = { checked: true, valid: false, discount: 0 };
-        if (codeHint) codeHint.textContent = 'Kode hanya berlaku untuk MQ Aaminah selama kuota early bird tersedia.';
+        if (codeHint) codeHint.textContent = 'Kode hanya berlaku untuk MQ Aaminah.';
         clearErr('kode_diskon');
         syncPricing();
         return false;

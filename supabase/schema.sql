@@ -266,9 +266,9 @@ select jsonb_build_object(
   'codeRemaining', greatest(coalesce((select quota_total from c), 0) - q.code_reserved, 0),
   'codeVerified', q.code_verified,
   'codeActive', exists(select 1 from discount_codes where active = true),
-  'price', 150000,
-  'earlyBirdPrice', 150000,
-  'regularPrice', 150000,
+  'price', 200000,
+  'earlyBirdPrice', 200000,
+  'regularPrice', 200000,
   'closed', now() >= timestamptz '2026-12-25 10:00:00+08'
 ) from q;
 $$;
@@ -348,7 +348,7 @@ begin
   end if;
   if v_regular_qty > v_regular_available then
     return jsonb_build_object('ok', false, 'error', 'Kuota tiket tidak mencukupi.',
-      'pricing', jsonb_build_object('earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available, 'earlyBirdPrice', 150000, 'regularPrice', 150000));
+      'pricing', jsonb_build_object('earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available, 'earlyBirdPrice', 200000, 'regularPrice', 200000));
   end if;
 
   if v_code <> '' then
@@ -357,11 +357,10 @@ begin
     if v_code_total is null then return jsonb_build_object('ok', false, 'error', 'Kode diskon tidak valid.'); end if;
     select count(*) into v_code_used from participant_orders where upper(discount_code) = v_code and status in ('pending','verified');
     if v_code_used >= v_code_total then return jsonb_build_object('ok', false, 'error', 'Kuota kode diskon sudah habis.'); end if;
-    if v_early_qty < 1 then return jsonb_build_object('ok', false, 'error', 'Kode diskon hanya berlaku selama kuota early bird tersedia.'); end if;
     v_discount_amount := 25000;
   end if;
 
-  v_total := v_quantity * 150000 - v_discount_amount;
+  v_total := v_quantity * 200000 - v_discount_amount;
   if v_expected is not null and v_expected <> v_total then
     return jsonb_build_object('ok', false, 'error', 'Harga berubah. Silakan periksa nominal transfer terbaru.',
       'pricing', jsonb_build_object('total', v_total, 'earlyBirdQty', v_early_qty, 'regularQty', v_regular_qty, 'discountAmount', v_discount_amount, 'earlyBirdRemaining', v_early_available, 'regularRemaining', v_regular_available));
