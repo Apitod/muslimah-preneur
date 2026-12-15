@@ -179,7 +179,6 @@
     var qtyInput = document.getElementById('jumlah_tiket');
     var totalEl = document.getElementById('totalTransfer');
     var priceDetail = document.getElementById('priceDetail');
-    var quotaDetail = document.getElementById('quotaDetail');
     var buktiInput = document.getElementById('bukti_transfer');
 
     function maxQuantity(kategori) {
@@ -263,18 +262,11 @@
         currentTotal = 0;
         if (totalEl) totalEl.textContent = 'Rp 0';
         if (priceDetail) priceDetail.textContent = 'Pilih kategori untuk melihat harga.';
-        if (quotaDetail) quotaDetail.textContent = '';
         return;
       }
       var rawQty = canBulkNow(kategori) ? readQuantity() : 1;
       var qty = rawQty === null ? 0 : Math.max(0, rawQty);
       var max = maxQuantity(kategori);
-      var earlyAvailable = Math.max(0, Number(info.earlyBirdRemaining) || 0);
-      var regularAvailable = Math.max(0, Number(info.regularRemaining) || 0);
-      var totalAvailable = earlyAvailable + regularAvailable;
-      var qbits = ['Sisa kuota: ' + totalAvailable + ' tiket'];
-      if (qty > totalAvailable) qbits.push('Kuota tidak mencukupi untuk jumlah ini.');
-      if (quotaDetail) quotaDetail.textContent = qbits.join(' · ');
 
       if (qty < 1) {
         currentTotal = 0;
