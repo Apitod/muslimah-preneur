@@ -463,8 +463,9 @@
     var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     var margin = 15;
     var tableW = 180;
-    var cols = [22, 70, 58, 30];
-    var xs = [margin, margin + cols[0], margin + cols[0] + cols[1], margin + cols[0] + cols[1] + cols[2]];
+    var cols = [20, 24, 56, 50, 30];
+    var xs = [margin];
+    cols.forEach(function (w, i) { if (i > 0) xs.push(xs[i - 1] + cols[i - 1]); });
     var y = 18;
 
     doc.setFont('helvetica', 'bold');
@@ -494,7 +495,7 @@
       doc.rect(margin, y, tableW, 10);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
-      var labels = ['NO. TIKET', 'NAMA', 'KATEGORI', 'HADIR'];
+      var labels = ['NO. TIKET', 'NO. ORDER', 'NAMA', 'KATEGORI', 'HADIR'];
       labels.forEach(function (label, i) {
         doc.text(label, xs[i] + cols[i] / 2, y + 6.5, { align: 'center' });
       });
@@ -522,19 +523,20 @@
       });
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
+      doc.setFontSize(9);
       doc.text(ticket.ticket_no, xs[0] + cols[0] / 2, y + 9, { align: 'center' });
-
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
-      var nameLines = doc.splitTextToSize(ticket.name || '', cols[1] - 4).slice(0, 2);
-      doc.text(nameLines, xs[1] + 2, y + 5.2);
-      var categoryLines = doc.splitTextToSize(category, cols[2] - 4).slice(0, 2);
-      doc.text(categoryLines, xs[2] + 2, y + 5.2);
+      doc.text(order.order_no || '—', xs[1] + cols[1] / 2, y + 9, { align: 'center' });
+
+      var nameLines = doc.splitTextToSize(ticket.name || '', cols[2] - 4).slice(0, 2);
+      doc.text(nameLines, xs[2] + 2, y + 5.2);
+      var categoryLines = doc.splitTextToSize(category, cols[3] - 4).slice(0, 2);
+      doc.text(categoryLines, xs[3] + 2, y + 5.2);
 
       var box = 12;
       doc.setLineWidth(0.5);
-      doc.rect(xs[3] + (cols[3] - box) / 2, y + (14 - box) / 2, box, box);
+      doc.rect(xs[4] + (cols[4] - box) / 2, y + (14 - box) / 2, box, box);
       y += 14;
     });
 
