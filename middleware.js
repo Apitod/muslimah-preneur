@@ -1,4 +1,4 @@
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 
 const maintenanceHtml = `<!DOCTYPE html>
 <html lang="id">
@@ -30,6 +30,19 @@ const maintenanceHtml = `<!DOCTYPE html>
   p{font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#5f5a4c;margin:0 auto;max-width:42ch}
   .line{width:54px;height:1px;background:var(--wood);margin:22px auto}
   .small{font-size:12px;color:#777}
+  .contact{margin-top:26px;padding-top:22px;border-top:1px solid #E4DFD0}
+  .contact p{font-size:14px}
+  .contact-label{margin-bottom:6px;color:#5f5a4c}
+  .contact-number strong{color:var(--maroon);font-weight:700}
+  .wa-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    margin-top:14px;padding:12px 24px;border-radius:999px;
+    background:var(--maroon);color:#FAF9F4;text-decoration:none;
+    font-family:Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:.02em;
+    transition:background .2s ease,transform .2s ease;
+  }
+  .wa-btn:hover{background:#35101a;transform:translateY(-1px)}
+  .wa-btn svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -40,6 +53,14 @@ const maintenanceHtml = `<!DOCTYPE html>
     <div class="line"></div>
     <p>Kami sedang melakukan pembaruan. Silakan kembali lagi nanti.</p>
     <p class="small">Terima kasih atas pengertiannya.</p>
+    <div class="contact">
+      <p class="contact-label">Butuh bantuan atau informasi lebih lanjut? Hubungi panitia:</p>
+      <p class="contact-number"><strong>+62 895-8010-73774</strong></p>
+      <a class="wa-btn" href="https://wa.me/62895801073774" target="_blank" rel="noopener noreferrer" aria-label="Hubungi panitia via WhatsApp di +62 895-8010-73774">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.56 2 2.1 6.46 2.1 11.94c0 1.75.46 3.46 1.33 4.97L2 22l5.2-1.37a9.9 9.9 0 0 0 4.84 1.24h.01c5.48 0 9.94-4.46 9.94-9.94A9.9 9.9 0 0 0 12.04 2Zm0 18.1h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.09.81.83-3.01-.2-.31a8.1 8.1 0 0 1-1.25-4.32c0-4.5 3.67-8.17 8.18-8.17 2.18 0 4.23.85 5.77 2.39a8.12 8.12 0 0 1 2.4 5.78c0 4.5-3.67 8.16-8.15 8.16Zm4.48-6.11c-.25-.12-1.45-.71-1.67-.79-.23-.08-.39-.12-.55.12-.16.25-.63.79-.77.95-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.36-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.16 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.28Z"/></svg>
+        Chat via WhatsApp
+      </a>
+    </div>
   </main>
 </body>
 </html>`;
