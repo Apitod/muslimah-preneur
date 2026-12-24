@@ -6,7 +6,7 @@ const maintenanceHtml = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Website Sementara Ditutup — Muslimah Preneur</title>
+<title>Pendaftaran Ditutup — Muslimah Preneur</title>
 <style>
   :root{--cream:#EFEDE3;--maroon:#4A1521;--olive:#56582C;--wood:#EBD6B7}
   *{box-sizing:border-box}
@@ -69,9 +69,9 @@ const maintenanceHtml = `<!DOCTYPE html>
   <main class="card">
     <img class="logo" src="/assets/logo.webp" alt="MQ Aaminah">
     <p class="kicker">Muslimah Preneur</p>
-    <h1>Website Sementara Ditutup</h1>
+    <h1>Pendaftaran Ditutup</h1>
     <div class="line"></div>
-    <p>Kami sedang melakukan pembaruan. Silakan kembali lagi nanti.</p>
+    <p>Pendaftaran peserta Muslimah Preneur sudah ditutup. Terima kasih atas antusiasme dan partisipasi Anda.</p>
     <p class="small">Terima kasih atas pengertiannya.</p>
     <div class="ticket-box">
       <p class="ticket-title">Sudah terdaftar? Unduh tiket Anda:</p>
