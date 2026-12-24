@@ -30,7 +30,23 @@ const maintenanceHtml = `<!DOCTYPE html>
   p{font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#5f5a4c;margin:0 auto;max-width:42ch}
   .line{width:54px;height:1px;background:var(--wood);margin:22px auto}
   .small{font-size:12px;color:#777}
-  .contact{margin-top:26px;padding-top:22px;border-top:1px solid #E4DFD0}
+  .ticket-box{margin-top:24px}
+  .ticket-title{font-size:14px;margin-bottom:12px;color:#5f5a4c}
+  .ticket-form{display:flex;gap:8px;max-width:430px;margin:0 auto}
+  .ticket-form input{
+    flex:1;min-width:0;padding:11px 15px;border:1px solid #D6D0BF;border-radius:999px;
+    background:#fff;color:var(--maroon);font-family:Arial,sans-serif;font-size:13px;outline:none;
+  }
+  .ticket-form input:focus{border-color:var(--maroon);box-shadow:0 0 0 2px rgba(74,21,33,.12)}
+  .ticket-form input::placeholder{color:#9a9486}
+  .ticket-form button{
+    flex:none;padding:11px 20px;border:0;border-radius:999px;background:var(--maroon);
+    color:#FAF9F4;font-family:Arial,sans-serif;font-size:13px;font-weight:700;cursor:pointer;
+    transition:background .2s ease;
+  }
+  .ticket-form button:hover{background:#35101a}
+  .ticket-hint{font-size:11.5px;color:#8a8478;margin-top:8px}
+  .contact{margin-top:22px;padding-top:22px;border-top:1px solid #E4DFD0}
   .contact p{font-size:14px}
   .contact-label{margin-bottom:6px;color:#5f5a4c}
   .contact-number strong{color:var(--maroon);font-weight:700}
@@ -43,6 +59,10 @@ const maintenanceHtml = `<!DOCTYPE html>
   }
   .wa-btn:hover{background:#35101a;transform:translateY(-1px)}
   .wa-btn svg{width:18px;height:18px;flex:none}
+  @media (max-width:420px){
+    .ticket-form{flex-direction:column}
+    .ticket-form button{width:100%}
+  }
 </style>
 </head>
 <body>
@@ -53,6 +73,14 @@ const maintenanceHtml = `<!DOCTYPE html>
     <div class="line"></div>
     <p>Kami sedang melakukan pembaruan. Silakan kembali lagi nanti.</p>
     <p class="small">Terima kasih atas pengertiannya.</p>
+    <div class="ticket-box">
+      <p class="ticket-title">Sudah terdaftar? Unduh tiket Anda:</p>
+      <form class="ticket-form" id="ticketForm">
+        <input type="text" id="ticketLink" placeholder="Tempel link tiket dari WhatsApp" aria-label="Tempel link tiket dari WhatsApp" autocomplete="off">
+        <button type="submit">Download Tiket</button>
+      </form>
+      <p class="ticket-hint">Salin tautan tiket yang dikirim panitia melalui WhatsApp, lalu tempel di sini.</p>
+    </div>
     <div class="contact">
       <p class="contact-label">Butuh bantuan atau informasi lebih lanjut? Hubungi panitia:</p>
       <p class="contact-number"><strong>+62 895-8010-73774</strong></p>
@@ -62,6 +90,32 @@ const maintenanceHtml = `<!DOCTYPE html>
       </a>
     </div>
   </main>
+  <script>
+  (function () {
+    var form = document.getElementById('ticketForm');
+    var input = document.getElementById('ticketLink');
+    if (!form || !input) return;
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var raw = input.value.trim();
+      if (!raw) { input.focus(); return; }
+      var token = '';
+      var match = raw.match(/[?&]token=([^&\\s]+)/i);
+      if (match) {
+        try { token = decodeURIComponent(match[1]); } catch (err) { token = match[1]; }
+      } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)) {
+        token = raw;
+      }
+      if (!token) {
+        input.setCustomValidity('Tempel link tiket yang lengkap dari WhatsApp.');
+        input.reportValidity();
+        return;
+      }
+      window.location.href = '/tiket?token=' + encodeURIComponent(token);
+    });
+    input.addEventListener('input', function () { input.setCustomValidity(''); });
+  })();
+  </script>
 </body>
 </html>`;
 
@@ -74,6 +128,11 @@ export default function middleware(request) {
     pathname === '/admin/' ||
     pathname === '/admin.html' ||
     pathname === '/supabase-config.js' ||
+    pathname === '/tiket' ||
+    pathname === '/tiket/' ||
+    pathname === '/tiket.html' ||
+    pathname === '/api/ticket' ||
+    pathname === '/api/ticket/' ||
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/css/') ||
     pathname.startsWith('/js/');
